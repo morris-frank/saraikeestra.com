@@ -4,7 +4,7 @@
   </a>
 </p>
 
-<img src="brand/icon/icon-saraikeestra-on-obsidian-1024.png" align="left" width="128" hspace="16" alt="sarai-keestra.com icon">
+<img src="icons/icon.png" align="left" width="128" hspace="16" alt="saraikeestra.com icon">
 
 <h3>sarai-keestra.com</h3>
 
