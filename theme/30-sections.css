@@ -32,10 +32,12 @@
 @media (prefers-color-scheme: dark) { .feature blockquote p { color: #fff; } }
 /* highlighter behind each line of the quote */
 .brush {
-  background: linear-gradient(transparent 55%, var(--iodine) 55%);
+  --brush-ink: #e2d3f4;
+  background: linear-gradient(transparent 55%, var(--brush-ink) 55%);
   padding-inline: 4px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+@media (prefers-color-scheme: dark) { .brush { --brush-ink: #4a3c5e; } }
 .feature blockquote .translation { font: 0.82rem/1.45 var(--sans); font-style: normal; color: var(--muted); margin-top: 0.4rem; }
 .feature-text { color: var(--ink-2); font-size: 0.95rem; }
 .news-stack { display: flex; flex-direction: column; gap: 1.1rem; }
