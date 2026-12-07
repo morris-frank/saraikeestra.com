@@ -24,9 +24,8 @@ section { display: flex; flex-direction: column; align-items: center; gap: 1.5re
   background: var(--card);
   border: 0.5px solid var(--card-border);
   border-radius: var(--radius);
-  box-shadow: var(--extrude);
+  box-shadow: var(--shadow);
   padding: 1.25rem 1.4rem;
-  margin: 0 6px 6px 0; /* room for the extruded rim */
 }
 
 .grid-3 {

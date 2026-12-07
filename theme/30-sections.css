@@ -30,12 +30,13 @@
 .feature blockquote { margin: 0.3rem 0; }
 .feature blockquote p { font-style: italic; font-size: 1.05rem; line-height: 1.4; color: #000; }
 @media (prefers-color-scheme: dark) { .feature blockquote p { color: #fff; } }
-/* highlighter behind each line of the quote */
+/* marker-brush highlight behind each line of the quote */
 .brush {
-  background: linear-gradient(transparent 55%, var(--iodine) 55%);
-  padding-inline: 4px;
+  --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none' fill='%23e2d3f4'%3E%3Cpath fill-opacity='.8' d='M3 5C40 2 80 4 120 3s60 1 77-1l-1 7c2 3-1 6 1 9-40 0-80 1-118-1S20 18 2 17c-1-4 2-7 0-12z'/%3E%3Cpath fill-opacity='.45' d='M8 4c50-1 110 1 186-1l-2 3C130 6 70 5 9 7zM6 13c60 1 120 1 188 0l1 3c-70 1-130 1-189-1z'/%3E%3C/svg%3E");
+  background: var(--brush) no-repeat 0 55% / 100% 1.3em; padding: 0 0.25em;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+@media (prefers-color-scheme: dark) { .brush { --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none' fill='%234a3c5e'%3E%3Cpath fill-opacity='.8' d='M3 5C40 2 80 4 120 3s60 1 77-1l-1 7c2 3-1 6 1 9-40 0-80 1-118-1S20 18 2 17c-1-4 2-7 0-12z'/%3E%3Cpath fill-opacity='.45' d='M8 4c50-1 110 1 186-1l-2 3C130 6 70 5 9 7zM6 13c60 1 120 1 188 0l1 3c-70 1-130 1-189-1z'/%3E%3C/svg%3E"); } }
 .feature blockquote .translation { font: 0.82rem/1.45 var(--sans); font-style: normal; color: var(--muted); margin-top: 0.4rem; }
 .feature-text { color: var(--ink-2); font-size: 0.95rem; }
 .news-stack { display: flex; flex-direction: column; gap: 1.1rem; }
