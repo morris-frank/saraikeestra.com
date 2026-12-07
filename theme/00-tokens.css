@@ -70,7 +70,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     /* dark ladder runs upward; active states get lighter, not darker */
-    --paper: lch(2.6 0.4 305);
+    --paper: lch(5 0.4 305);
     --panel: lch(5.52 0.4 305);
     --card: lch(9.23 0.85 305);
     --paper-2: lch(13.85 1.3 305);
