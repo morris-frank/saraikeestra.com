@@ -21,6 +21,11 @@ h1, h2, h3 { font-family: var(--hand); font-weight: 400; line-height: 1.05; lett
 h1 { font-size: clamp(3.2rem, 8vw, 5rem); text-shadow: -1px 2px 0 var(--halo); }
 h2 { font-size: clamp(2.3rem, 5vw, 3.1rem); }
 h3 { font-size: 1.6rem; }
+/* dark mode on HDR screens: handwritten headings glow brighter than SDR white (rec2100-linear 1 = SDR white) */
+@media (prefers-color-scheme: dark) and (dynamic-range: high) {
+  html { dynamic-range-limit: no-limit; }
+  h1, h2, h3:not(.feature h3, .news-card:not(.hand) h3) { color: color(rec2100-linear 3 3 3); }
+}
 p { text-wrap: pretty; }
 
 a { color: var(--rose); text-decoration: none; transition: color 0.2s ease; }
