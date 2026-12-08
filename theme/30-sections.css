@@ -14,7 +14,7 @@
   font: 0.8rem var(--sans); color: var(--ink-2);
   padding: 0.18rem 0.7rem; border: 0.5px solid transparent; border-radius: 9999px; background: var(--card);
 }
-.badge-line .badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.6rem; color: var(--ink); }
+.badge-line .badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.6rem; color: var(--ink); box-shadow: 0 1px 2px lch(0 0 0 / 0.06), 0 0 0 0.5px lch(0 0 0 / 0.04); }
 .badge:hover { color: var(--rose); background: var(--pill-hover); }
 .badge, .chapters a, .press-logos a, .nemo-head a, .nemo .compact-list a { background-image: none; }
 

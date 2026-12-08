@@ -13,7 +13,7 @@
 :root {
   /* paper & ink */
   /* surface stack: page (L94) < panel (L98) < raised white; recessed sits below the page */
-  --paper: lch(96.6 1.6 305);       /* level 0: page */
+  --paper: lch(97.6 0.4 305);       /* level 0: page */
   --panel: lch(98.6 0.8 305);       /* level 1: floating chapter menu */
   --card: lch(100 0 282);           /* level 2: cards, pills */
   --paper-2: lch(91.8 1.6 305);    /* recessed: hover wells, video placeholder */
