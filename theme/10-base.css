@@ -18,12 +18,10 @@ body {
 ::selection { background: var(--rose-soft); color: var(--ink); }
 
 h1, h2, h3 { font-family: var(--hand); font-weight: 400; line-height: 1.05; letter-spacing: 0; text-wrap: balance; }
-h1 { font-size: clamp(3.2rem, 8vw, 5rem); text-shadow: -1px 2px 0 var(--halo); }
-h2 { font-size: clamp(2.3rem, 5vw, 3.1rem); }
 h3 { font-size: 1.6rem; }
 p { text-wrap: pretty; }
 
-a { color: var(--rose); text-decoration: none; transition: color 0.2s ease; }
+a { color: var(--rose); text-decoration: none; transition: color var(--dur-fast) ease; }
 /* links inside running text match its colour contrast, so they also carry an underline */
 .prose a, .venue a, .footer a { text-decoration: underline 1px color-mix(in oklab, currentColor 45%, transparent); text-underline-offset: 0.18em; }
 @media (prefers-reduced-motion: reduce) { a { transition: none; } }

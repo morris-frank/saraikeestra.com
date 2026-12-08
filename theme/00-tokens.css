@@ -23,7 +23,7 @@
   --panel-border: lch(89.84 0 282);
   --ink: #2d2825;
   --ink-2: #554a44;
-  --muted: #7d726b;  /* ≥4.5:1 on paper and card */
+  --muted: #71665f;  /* ≥4.5:1 on paper, card and the chip well */
   --line: rgb(45 40 37 / 0.12);
   --line-strong: rgb(45 40 37 / 0.22);
   --line-faint: rgb(45 40 37 / 0.06);
@@ -63,8 +63,16 @@
   --halo: #f3efef;   /* h1 offset shadow */
   --on-ink: #fff;    /* text on an ink fill */
   --logo-filter: none;
+
+  /* motion: fades keep their time under reduced motion, travel drops to 0 */
+  --dur-fast: 150ms;  /* icon swaps, hovers */
+  --dur-base: 220ms;  /* fades, arrivals */
+  --dur-move: 300ms;  /* anything that travels or grows */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   color-scheme: light;
 }
+@media (prefers-reduced-motion: reduce) { :root { --dur-move: 0ms; } }
 
 /* dark mode follows the system setting */
 @media (prefers-color-scheme: dark) {

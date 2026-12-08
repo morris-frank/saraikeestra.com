@@ -1,6 +1,6 @@
 # UI review — sarai-keestra.com
 
-2026-12-08 · full critique of every section, component switchout candidates, and motion proposals · review only, nothing applied. Supersedes the 2026-11-26 review (in git history).
+2026-12-08 · full critique of every section, component switchout candidates, and motion proposals · **applied 2026-12-08**: everything except #13 (captions need `.vtt` files) and switchout B (optional). Rendered in headless Chrome at 1280 and 375px. Supersedes the 2026-11-26 review (in git history).
 
 ## 1. Scope and system
 

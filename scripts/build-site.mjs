@@ -207,7 +207,7 @@ function sectionHead(_num, name, _title, intro = "") {
 
 /* ---------- hero with contents strip ---------- */
 function renderHero(site) {
-  const profiles = site.socialLinks.map((link) => `<a class="badge" href="${escapeHtml(link.url)}"${externalLinkAttrs} title="${escapeHtml(link.label)}">${renderSocialIcon(link.icon, link.label)}</a>`);
+  const profiles = site.socialLinks.map((link) => `<a class="badge" href="${escapeHtml(link.url)}"${externalLinkAttrs}>${renderSocialIcon(link.icon, link.label)}</a>`);
   return `<header class="hero"${src("site")}>
     <div class="id-row">
       <img class="portrait" src="${escapeHtml(site.assets.profileImage)}" alt="Portrait of ${escapeHtml(site.name)}" width="240" height="240" />
@@ -280,6 +280,7 @@ function renderNews(news) {
     </article>`)
     .join("");
   return `<section id="news" class="news"${src("news")}>
+    <h2 class="sr-only">News</h2>
     <div class="bento">
       ${featureHtml}
       <div class="news-stack">${cards}</div>
@@ -348,7 +349,7 @@ function renderVideo(srcUrl, label, poster = "") {
     <video src="${escapeHtml(srcUrl)}" preload="${poster ? "none" : "metadata"}" playsinline${poster ? ` poster="${escapeHtml(poster)}"` : ""} aria-label="${escapeHtml(label)}"></video>
     <div class="player-bar">
       <button type="button" class="p-play" aria-label="Play"></button>
-      <input type="range" class="p-seek" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+      <input type="range" class="p-seek" min="0" max="1000" value="0" step="10" aria-label="Seek" />
       <span class="p-time">0:00</span>
       <button type="button" class="p-mute" aria-label="Mute"></button>
       <button type="button" class="p-full" aria-label="Full screen"></button>
@@ -387,7 +388,7 @@ function renderWriting(content, num) {
         <div class="card press appearances">
           <div class="press-logos"${src("scicomm")}>${logos}</div>
           <h3 class="mini-head">${escapeHtml(content.mediaHeading)}</h3>
-          <div class="m-reveal"><ul class="compact-list dense">${media}</ul><button type="button" class="m-more" aria-expanded="false" hidden>Show all</button></div>
+          <div class="m-reveal"><ul class="compact-list dense">${media}</ul><button type="button" class="chip m-more" hidden>Show all ${content.media.length} appearances</button></div>
         </div>
       </div>
       <div class="col">
@@ -397,7 +398,7 @@ function renderWriting(content, num) {
           <a href="${escapeHtml(content.nemo.url)}"${externalLinkAttrs}><img src="logos/${escapeHtml(content.nemo.logo)}" alt="NEMO Kennislink" /></a>
           <p>${escapeHtml(content.nemo.description)}</p>
         </div>
-        <div class="m-reveal"><ol class="compact-list dense">${nemo}</ol><button type="button" class="m-more" aria-expanded="false" hidden>Show all</button></div>
+        <div class="m-reveal"><ol class="compact-list dense">${nemo}</ol><button type="button" class="chip m-more" hidden>Show all ${content.nemo.links.length} articles</button></div>
       </div>
       </div>
     </div>
@@ -445,9 +446,9 @@ function renderPostsByInstitution(items) {
     .map((g) => ({ ...g, items: g.items.sort((a, b) => lastYear(b.years) - lastYear(a.years)) }))
     .sort((a, b) => lastYear(b.items[0].years) - lastYear(a.items[0].years));
   const rows = ordered
-    .map((g) => `<li class="inst"${src("experience")}>
+    .map((g) => `<li class="inst"${permalink(g.institution)}${src("experience")}>
       <div class="inst-head">
-        <p class="inst-name">${escapeHtml(g.institution)}</p>
+        <h4 class="inst-name">${escapeHtml(g.institution)}</h4>
         ${g.logo ? `<img src="logos/${escapeHtml(g.logo)}" alt="" loading="lazy" />` : ""}
       </div>
       <ol class="inst-roles">${g.items
@@ -565,6 +566,8 @@ function renderPageScript(site) {
   return `<script>
   document.addEventListener("DOMContentLoaded", function () {
     var body = document.body;
+    // one polite live region for transient confirmations
+    var say = document.createElement("p"); say.className = "sr-only"; say.setAttribute("role", "status"); body.appendChild(say);
     var editConfig = ${JSON.stringify({ repo, branch: site.repo.branch })};
     function editUrl(file) {
       return "https://github.com/" + editConfig.repo + "/edit/" + editConfig.branch + "/" + encodeURI(file).replaceAll("%2F", "/");
@@ -593,13 +596,23 @@ function renderPageScript(site) {
         menu.classList.toggle("is-visible", !entries[0].isIntersecting);
       }).observe(hero);
       var spyLinks = menu.querySelectorAll("[data-spy]");
+      var strip = menu.querySelector(".chapters-links");
+      var pill = document.createElement("span"); pill.className = "chapters-pill"; pill.setAttribute("aria-hidden", "true"); strip.prepend(pill);
       var spy = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (!e.isIntersecting) return;
-          spyLinks.forEach(function (l) { var on = l.dataset.spy === e.target.id; l.classList.toggle("is-active", on); if (on) l.setAttribute("aria-current", "location"); else l.removeAttribute("aria-current"); });
+          var active = null;
+          spyLinks.forEach(function (l) { var on = l.dataset.spy === e.target.id; l.classList.toggle("is-active", on); if (on) { active = l; l.setAttribute("aria-current", "location"); } else l.removeAttribute("aria-current"); });
+          pill.classList.toggle("is-on", !!active);
+          if (!active) return;
+          pill.style.translate = active.offsetLeft + "px 0"; pill.style.width = active.offsetWidth + "px";
+          requestAnimationFrame(function () { pill.classList.add("is-placed"); });
+          // keep the current chapter inside the (phone-width) strip without scrolling the page
+          strip.scrollTo({ left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2 });
         });
       }, { rootMargin: "-25% 0px -65% 0px" });
       spyLinks.forEach(function (l) { var t = document.getElementById(l.dataset.spy); if (t) spy.observe(t); });
+      var news = document.getElementById("news"); if (news) spy.observe(news);
     }
 
     // about: fade the prose until clicked
@@ -608,7 +621,8 @@ function renderPageScript(site) {
     function openProse() {
       if (!prose.classList.contains("is-clamped")) return;
       var hadFocus = document.activeElement === readMore;
-      prose.classList.remove("is-clamped"); readMore.hidden = true;
+      prose.classList.add("is-opening"); prose.classList.remove("is-clamped"); readMore.hidden = true;
+      setTimeout(function () { prose.classList.remove("is-opening"); }, 400);
       if (hadFocus) { prose.tabIndex = -1; prose.focus({ preventScroll: true }); }
     }
     if (prose && readMore) {
@@ -635,20 +649,26 @@ function renderPageScript(site) {
       descs.forEach(function (d) { d.hidden = d.dataset.topic !== current; });
       chips.forEach(function (c) { var on = c.dataset.filter === current; c.classList.toggle("is-on", on); c.setAttribute("aria-pressed", on); });
     }
-    function setFilter(f) { current = f; apply(); }
+    var pubSurface = document.querySelector(".pub-surface");
+    function setFilter(f) { if (pubSurface) pubSurface.classList.add("is-filtered"); current = f; apply(); }
     chips.forEach(function (c) { c.addEventListener("click", function () {
       if (body.classList.contains("config-edit-mode")) return;
       setFilter(c.dataset.filter === current ? "all" : c.dataset.filter);
     }); });
-    // long media lists show only their first item on phones; tapping the card reveals the rest
-    var phone = matchMedia("(max-width: 56rem)").matches;
+    // long media lists show their first rows (phones: the first one); "Show all N" or a tap on the card reveals the rest
+    var shown = matchMedia("(max-width: 56rem)").matches ? 1 : 6;
     document.querySelectorAll(".m-reveal").forEach(function (r) {
       var btn = r.querySelector(".m-more"), card = r.closest(".card");
-      // expanding is one-way: the button goes once the list is open
-      function open() { r.classList.remove("is-collapsed"); btn.hidden = true; }
-      if (phone) { r.classList.add("is-collapsed"); btn.hidden = false; }
+      // expanding is one-way: the button goes once the list is open, and focus moves to the first new row
+      function open() {
+        var hadFocus = document.activeElement === btn;
+        r.classList.add("is-opened"); r.classList.remove("is-collapsed"); btn.hidden = true;
+        var next = r.querySelector(".compact-list > li:nth-child(" + (shown + 1) + ") a");
+        if (hadFocus && next) next.focus();
+      }
+      if (r.querySelectorAll(".compact-list > li").length > shown) { r.classList.add("is-collapsed"); btn.hidden = false; }
       btn.addEventListener("click", function (e) { e.stopPropagation(); open(); });
-      card.addEventListener("click", function (e) { if (r.classList.contains("is-collapsed") && !e.target.closest("a, video")) open(); });
+      card.addEventListener("click", function (e) { if (shown === 1 && r.classList.contains("is-collapsed") && !e.target.closest("a, video")) open(); });
     });
     // permalinks: reveal a target hidden behind a phone reveal or a topic filter, then go to it
     function showTarget() {
@@ -667,29 +687,32 @@ function renderPageScript(site) {
       b.type = "button"; b.className = "permalink"; b.title = "Copy link"; b.setAttribute("aria-label", "Copy link to this item");
       b.addEventListener("click", function (e) {
         e.stopPropagation();
+        clearTimeout(b._t);
         navigator.clipboard.writeText(location.origin + location.pathname + "#" + el.id).then(function () {
-          b.classList.add("is-copied"); b.title = "Link copied";
-          setTimeout(function () { b.classList.remove("is-copied"); b.title = "Copy link"; }, 1600);
-        });
+          b.classList.remove("is-copied"); void b.offsetWidth; b.classList.add("is-copied"); b.title = "Link copied"; say.textContent = "Link copied";
+          b._t = setTimeout(function () { b.classList.remove("is-copied"); b.title = "Copy link"; }, 1600);
+        }).catch(function () { b.title = "Could not copy link"; say.textContent = "Could not copy link"; });
       });
       el.appendChild(b);
     });
     // paper stats in the page's own type: citations from the Dimensions metrics API,
     // the Altmetric score read off its (hidden) official badge once embed.js renders it
-    function addStat(el, cls, n, title) {
+    function addStat(el, cls, n, title, label) {
       if (!n) return;
-      var s = document.createElement("span"); s.className = "stat " + cls; s.title = title; s.textContent = n; el.appendChild(s);
+      var s = document.createElement("span"); s.className = "stat " + cls; s.title = title; s.textContent = n;
+      var l = document.createElement("span"); l.className = "sr-only"; l.textContent = " " + label; s.appendChild(l);
+      el.appendChild(s);
     }
     document.querySelectorAll(".pub-stats").forEach(function (el) {
       fetch("https://metrics-api.dimensions.ai/doi/" + el.dataset.doi).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        if (d) addStat(el, "s-cite", d.times_cited, d.times_cited + " citations (Dimensions)");
+        if (d) addStat(el, "s-cite", d.times_cited, d.times_cited + " citations (Dimensions)", "citations");
       }).catch(function () {});
       var badge = el.parentNode.querySelector(".altmetric-embed");
       new MutationObserver(function (_, mo) {
         var img = badge.querySelector("img[src*='score=']");
         if (!img) return; mo.disconnect();
         var n = (img.src.match(/score=(\\d+)/) || [])[1];
-        addStat(el, "s-alt", n, "Altmetric attention score " + n);
+        addStat(el, "s-alt", n, "Altmetric attention score " + n, "Altmetric score");
       }).observe(badge, { childList: true, subtree: true });
     });
 
@@ -698,18 +721,23 @@ function renderPageScript(site) {
     document.querySelectorAll(".player").forEach(function (p) {
       var v = p.querySelector("video"), play = p.querySelector(".p-play"), seek = p.querySelector(".p-seek"),
           time = p.querySelector(".p-time"), mute = p.querySelector(".p-mute"), full = p.querySelector(".p-full");
-      function toggle() { if (v.paused) v.play(); else v.pause(); }
+      function toggle() { if (v.paused) { if (v.readyState < 3) p.classList.add("is-waiting"); v.play(); } else v.pause(); }
       function sync() {
         p.classList.toggle("is-playing", !v.paused); p.classList.toggle("is-muted", v.muted);
         play.setAttribute("aria-label", v.paused ? "Play" : "Pause"); mute.setAttribute("aria-label", v.muted ? "Unmute" : "Mute");
+        full.setAttribute("aria-label", document.fullscreenElement === p ? "Exit full screen" : "Full screen");
       }
       play.addEventListener("click", toggle);
       v.addEventListener("click", toggle);
       ["play", "pause", "volumechange"].forEach(function (e) { v.addEventListener(e, sync); });
+      document.addEventListener("fullscreenchange", sync);
+      v.addEventListener("waiting", function () { p.classList.add("is-waiting"); });
+      ["playing", "pause", "error"].forEach(function (e) { v.addEventListener(e, function () { p.classList.remove("is-waiting"); }); });
       v.addEventListener("timeupdate", function () {
         if (v.duration) seek.value = Math.round(v.currentTime / v.duration * 1000);
         seek.style.setProperty("--p", seek.value / 10 + "%");
         time.textContent = clock(v.currentTime) + (v.duration ? " / " + clock(v.duration) : "");
+        seek.setAttribute("aria-valuetext", clock(v.currentTime) + (v.duration ? " of " + clock(v.duration) : ""));
       });
       v.addEventListener("loadedmetadata", function () { time.textContent = "0:00 / " + clock(v.duration); });
       seek.addEventListener("input", function () { if (v.duration) v.currentTime = seek.value / 1000 * v.duration; seek.style.setProperty("--p", seek.value / 10 + "%"); });
@@ -748,6 +776,7 @@ function renderPage({ site, home, news, education, experience, scicomm, pubConte
   <link rel="canonical" href="${escapeHtml(site.baseUrl)}" />
   <link rel="preload" href="${escapeHtml(site.assets.font)}" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="${escapeHtml(site.assets.headingFont)}" as="font" type="font/woff2" crossorigin />
+  <script>document.documentElement.classList.add("js")</script>
   <link rel="stylesheet" href="${escapeHtml(cssFile)}" />
   <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script>
   <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="ef525727-3e23-4961-80db-a3783b7d36e8" data-domains="sarai-keestra.com"></script>
