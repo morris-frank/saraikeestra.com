@@ -198,7 +198,7 @@ details[open] summary::before { content: "− "; }
 .pub-list { list-style: none; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr)); column-gap: 1.5rem; }
 /* single column but not a phone: keep the list at reading width */
 @media (max-width: 62.5rem) { .pub-list { max-width: 42rem; } }
-.pub { position: relative; display: grid; grid-template-columns: 2.3rem 1fr; gap: 0.5rem; padding: 0.7rem 0.5rem; border: 0.5px solid transparent; border-radius: var(--radius-sm); transition: border-color 0.2s, box-shadow 0.2s; }
+.pub { position: relative; display: grid; grid-template-columns: 3rem 1fr; gap: 0.5rem; padding: 0.7rem 0.5rem; border: 0.5px solid transparent; border-radius: var(--radius-sm); transition: border-color 0.2s, box-shadow 0.2s; }
 /* hover: a fainter, lighter take on the card edge and shadow */
 .pub:has(.pub-link):hover { border-color: var(--line-faint); box-shadow: 0 3px 6px -2px lch(0 0 0 / 0.01), 0 1px 1px lch(0 0 0 / 0.02); }
 /* the whole entry is the link; author toggle and version links sit above it */
@@ -206,17 +206,19 @@ details[open] summary::before { content: "− "; }
 .pub-link:focus-visible { outline: 0; }
 .pub:has(.pub-link:focus-visible) { outline: 2px solid var(--plum); outline-offset: 2px; }
 button.pub-authors, .pub .venue a { position: relative; z-index: 1; }
-.pub-side { display: flex; flex-direction: column; gap: 0.15rem; padding-top: 0.2rem; }
-.pub-stats { display: flex; flex-direction: column; gap: 0.1rem; }
-.stat { font: 0.72rem/1.2 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stat::before { display: inline-block; width: 0.8em; margin-right: 0.4em; color: var(--rose); text-align: center; }
-.s-cite::before { content: "❞"; }
+/* numbers end flush with the year; their icons hang in a column to the right */
+.pub-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.15rem; padding: 0.2rem 0.85rem 0 0; }
+.pub-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; }
+.stat { position: relative; font: 0.72rem/1.2 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat::after { position: absolute; left: 100%; top: 0.2em; width: 0.8em; margin-left: 0.4em; color: var(--rose); text-align: center; line-height: 1; }
+.s-cite::after { content: "❞"; }
 /* Altmetric's own multicoloured donut mark, so the score reads as Altmetric */
-.s-alt::before { content: ""; height: 0.8em; vertical-align: -0.05em; background: conic-gradient(#e4252b 0 14%, #f5b200 0 28%, #6aa84f 0 42%, #2f90b9 0 56%, #6f4e9c 0 70%, #1c7bbf 0 84%, #cd2027 0); border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 38%, #000 40%); mask: radial-gradient(circle, transparent 38%, #000 40%); }
+.s-alt::after { content: ""; height: 0.8em; background: conic-gradient(#e4252b 0 14%, #f5b200 0 28%, #6aa84f 0 42%, #2f90b9 0 56%, #6f4e9c 0 70%, #1c7bbf 0 84%, #cd2027 0); border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 38%, #000 40%); mask: radial-gradient(circle, transparent 38%, #000 40%); }
 /* narrow phones: stats join the year in one line */
 @media (max-width: 30rem) {
   .pub { grid-template-columns: 1fr; gap: 0.2rem; }
-  .pub-side, .pub-stats { flex-direction: row; gap: 0.6rem; align-items: baseline; }
+  .pub-side, .pub-stats { flex-direction: row; gap: 0.6rem; align-items: baseline; padding-right: 0; }
+  .stat { margin-right: 1.2em; }
 }
 .pub-title { font-size: 0.97rem; line-height: 1.38; }
 .pub-glyph { display: inline-block; margin-left: 0.35em; vertical-align: -0.15em; }
