@@ -283,3 +283,12 @@ button.pub-authors .ellip { color: var(--rose); }
 :target:not(section) { animation: target-glow 2.4s ease-out; }
 @keyframes target-glow { from { background-color: var(--rose-soft); } }
 @media (prefers-reduced-motion: reduce) { :target:not(section) { animation: none; } }
+
+/* copy-link mark: top right of each permalinked item, above any whole-row link */
+[data-permalink] { position: relative; }
+.permalink { position: absolute; top: 0.35rem; right: 0.35rem; z-index: 2; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: var(--card); opacity: 0; transition: opacity 0.15s; }
+.permalink::before { content: ""; position: absolute; inset: 0.3rem; background: var(--muted); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+  --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5'/%3E%3C/svg%3E"); }
+.permalink.is-copied::before { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.permalink:hover::before, .permalink.is-copied::before { background: var(--rose); }
+[data-permalink]:hover > .permalink, .permalink:focus-visible, .permalink.is-copied { opacity: 1; }

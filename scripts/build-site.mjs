@@ -186,7 +186,7 @@ function permalink(...parts) {
   while (usedIds.has(n > 1 ? `${id}-${n}` : id)) n++;
   id = n > 1 ? `${id}-${n}` : id;
   usedIds.add(id);
-  return ` id="${id}"`;
+  return ` id="${id}" data-permalink`;
 }
 
 const lastYear = (years = "") => {
@@ -661,6 +661,19 @@ function renderPageScript(site) {
     }
     showTarget();
     addEventListener("hashchange", showTarget);
+    // a small copy-link mark on each permalinked item, shown on hover
+    document.querySelectorAll("[data-permalink]").forEach(function (el) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "permalink"; b.title = "Copy link"; b.setAttribute("aria-label", "Copy link to this item");
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        navigator.clipboard.writeText(location.origin + location.pathname + "#" + el.id).then(function () {
+          b.classList.add("is-copied"); b.title = "Link copied";
+          setTimeout(function () { b.classList.remove("is-copied"); b.title = "Copy link"; }, 1600);
+        });
+      });
+      el.appendChild(b);
+    });
     // paper stats in the page's own type: citations from the Dimensions metrics API,
     // the Altmetric score read off its (hidden) official badge once embed.js renders it
     function addStat(el, cls, n, title) {
