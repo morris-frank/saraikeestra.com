@@ -330,6 +330,20 @@ function renderResearch(content, publications, num) {
 }
 
 /* ---------- writing & media ---------- */
+// native controls off; the page script adds a small themed control bar
+function renderVideo(srcUrl, label, poster = "") {
+  return `<figure class="player">
+    <video src="${escapeHtml(srcUrl)}" preload="${poster ? "none" : "metadata"}" playsinline${poster ? ` poster="${escapeHtml(poster)}"` : ""} aria-label="${escapeHtml(label)}"></video>
+    <div class="player-bar">
+      <button type="button" class="p-play" aria-label="Play"></button>
+      <input type="range" class="p-seek" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+      <span class="p-time">0:00</span>
+      <button type="button" class="p-mute" aria-label="Mute"></button>
+      <button type="button" class="p-full" aria-label="Full screen"></button>
+    </div>
+  </figure>`;
+}
+
 function renderWriting(content, num) {
   const nemo = content.nemo.links
     .map((item, i, all) => `<li class="${i && all[i - 1].year === item.year ? "same-year" : ""}"${src("scicomm")}>
@@ -349,6 +363,7 @@ function renderWriting(content, num) {
       <div>
         ${item.url ? `<a href="${escapeHtml(item.url)}"${externalLinkAttrs}>${escapeHtml(item.title)}</a>` : `<span>${escapeHtml(item.title)}</span>`}
         <p class="venue">${escapeHtml(item.outlet)}</p>
+        ${item.video ? renderVideo(item.video, `${item.title} · ${item.outlet}`) : ""}
       </div>
     </li>`)
     .join("");
@@ -358,7 +373,6 @@ function renderWriting(content, num) {
     <div class="split split-even">
       <div class="col">
         <div class="card press appearances">
-          <h3 class="mini-head">Featured in</h3>
           <div class="press-logos"${src("scicomm")}>${logos}</div>
           <h3 class="mini-head">${escapeHtml(content.mediaHeading)}</h3>
           <div class="m-reveal"><ul class="compact-list dense">${media}</ul><button type="button" class="m-more" aria-expanded="false" hidden>Show all</button></div>
@@ -366,7 +380,7 @@ function renderWriting(content, num) {
       </div>
       <div class="col">
       <div class="card nemo"${src("scicomm")}>
-        <video src="${escapeHtml(content.video.src)}" controls preload="none" poster="${escapeHtml(content.video.poster)}" aria-label="Faces of Science portrait · KNAW, De Jonge Akademie and NEMO"></video>
+        ${renderVideo(content.video.src, "Faces of Science portrait · KNAW, De Jonge Akademie and NEMO", content.video.poster)}
         <div class="nemo-head">
           <a href="${escapeHtml(content.nemo.url)}"${externalLinkAttrs}><img src="logos/${escapeHtml(content.nemo.logo)}" alt="NEMO Kennislink" /></a>
           <p>${escapeHtml(content.nemo.description)}</p>
@@ -384,7 +398,7 @@ function renderPathColumn(title, items, key) {
     .map((item) => {
       const heading = item.degree || item.title;
       const more = [
-        item.description ? `<p>${escapeHtml(item.description)}</p>` : "",
+        item.description ? `<p class="small">${escapeHtml(item.description)}</p>` : "",
         item.thesis ? `<p class="small"><em>Thesis:</em> ${escapeHtml(item.thesis)}</p>` : "",
         item.supervisors ? `<p class="small"><em>Supervisors:</em> ${escapeHtml(item.supervisors.join("; "))}</p>` : ""
       ].join("");
@@ -398,7 +412,7 @@ function renderPathColumn(title, items, key) {
             </div>
             ${item.logo ? `<img src="logos/${escapeHtml(item.logo)}" alt="" loading="lazy" />` : ""}
           </div>
-          ${more ? `<details><summary>More</summary>${more}</details>` : ""}
+          ${more ? `<div class="step-more">${more}</div>` : ""}
         </div>
       </li>`;
     })
@@ -429,7 +443,7 @@ function renderPostsByInstitution(items) {
           <span class="year">${escapeHtml(shortYears(item.years))}</span>
           <div class="step-body">
             <p class="step-title">${escapeHtml(item.title)}</p>
-            ${item.description ? `<details><summary>More</summary><p>${escapeHtml(item.description)}</p></details>` : ""}
+            ${item.description ? `<p class="small step-more">${escapeHtml(item.description)}</p>` : ""}
           </div>
         </li>`)
         .join("")}</ol>
@@ -474,7 +488,6 @@ function renderPublication(entry, authorMatch, topics) {
   const slug = slugifyTopic(topic);
   const doi = f.doi || "";
   const url = f.url || (doi ? `https://doi.org/${doi}` : "");
-  const abstract = f.abstract && !/^N\/A$/i.test(f.abstract) ? f.abstract : "";
   const versions = entry.versions.map((v) => {
     const vurl = v.fields.url || (v.fields.doi ? `https://doi.org/${v.fields.doi}` : "");
     const label = `${{ inproceedings: "Abstract", techreport: "Report" }[v.type] || "Preprint"}: ${v.fields.journal || v.fields.publisher || ""} ${v.fields.year || ""}`.trim();
@@ -485,21 +498,16 @@ function renderPublication(entry, authorMatch, topics) {
   const cut = title.lastIndexOf(" ") + 1;
   const titleHtml = `${escapeHtml(title.slice(0, cut))}<span class="nowrap">${escapeHtml(title.slice(cut))}<span class="pub-glyph" title="${escapeHtml(topic)}">${glyph(topics.get(slug)?.glyph)}</span></span>`;
   return `<li class="pub t-${topics.get(slug)?.index || 0}" data-topic="${escapeHtml(slug)}"${src("bib")}>
-    <span class="year">${escapeHtml(f.year || "")}</span>
+    <div class="pub-side">
+      <span class="year">${escapeHtml(f.year || "")}</span>
+      ${doi ? `<span class="pub-stats" data-doi="${escapeHtml(doi)}"></span>
+      <div class="altmetric-embed" data-badge-type="1" data-doi="${escapeHtml(doi)}" data-hide-no-mentions="true" hidden></div>` : ""}
+    </div>
     <div class="pub-body">
-      <p class="pub-title">${url ? `<a href="${escapeHtml(url)}"${externalLinkAttrs}>${titleHtml}</a>` : titleHtml}</p>
+      <p class="pub-title">${url ? `<a class="pub-link" href="${escapeHtml(url)}"${externalLinkAttrs}>${titleHtml}</a>` : titleHtml}</p>
       <p class="pub-meta">${authors.length > 4
         ? `<button type="button" class="pub-authors" aria-expanded="false" title="Show all authors"><span class="a-short">${authorShort}</span><span class="a-full">${authors.map(fmt).join(", ")}</span></button>`
         : `<span class="pub-authors">${authorShort}</span>`}<span class="venue">${escapeHtml(venue)}</span>${versions ? `<span class="venue">${versions}</span>` : ""}</p>
-      ${abstract || doi ? `<details name="pub">
-        <summary>${abstract ? "Abstract" : "Details"}</summary>
-        ${doi ? `<div class="badges">
-          <span class="__dimensions_badge_embed__" data-doi="${escapeHtml(doi)}" data-legend="hover-right" data-style="small_circle"></span>
-          <div class="altmetric-embed" data-badge-type="donut" data-badge-popover="right" data-doi="${escapeHtml(doi)}" data-hide-no-mentions="true"></div>
-          <a class="doi" href="https://doi.org/${escapeHtml(doi)}"${externalLinkAttrs}>doi:${escapeHtml(doi)}</a>
-        </div>` : ""}
-        ${abstract ? `<p>${escapeHtml(abstract)}</p>` : ""}
-      </details>` : ""}
     </div>
   </li>`;
 }
@@ -630,6 +638,54 @@ function renderPageScript(site) {
       btn.addEventListener("click", function (e) { e.stopPropagation(); open(); });
       card.addEventListener("click", function (e) { if (r.classList.contains("is-collapsed") && !e.target.closest("a, video")) open(); });
     });
+    // paper stats in the page's own type: citations from the Dimensions metrics API,
+    // the Altmetric score read off its (hidden) official badge once embed.js renders it
+    function addStat(el, cls, n, title) {
+      if (!n) return;
+      var s = document.createElement("span"); s.className = "stat " + cls; s.title = title; s.textContent = n; el.appendChild(s);
+    }
+    document.querySelectorAll(".pub-stats").forEach(function (el) {
+      fetch("https://metrics-api.dimensions.ai/doi/" + el.dataset.doi).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d) addStat(el, "s-cite", d.times_cited, d.times_cited + " citations (Dimensions)");
+      }).catch(function () {});
+      var badge = el.parentNode.querySelector(".altmetric-embed");
+      new MutationObserver(function (_, mo) {
+        var img = badge.querySelector("img[src*='score=']");
+        if (!img) return; mo.disconnect();
+        var n = (img.src.match(/score=(\\d+)/) || [])[1];
+        addStat(el, "s-alt", n, "Altmetric attention score " + n);
+      }).observe(badge, { childList: true, subtree: true });
+    });
+
+    // video: one small themed control bar instead of the browser's
+    function clock(t) { t = Math.floor(t || 0); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+    document.querySelectorAll(".player").forEach(function (p) {
+      var v = p.querySelector("video"), play = p.querySelector(".p-play"), seek = p.querySelector(".p-seek"),
+          time = p.querySelector(".p-time"), mute = p.querySelector(".p-mute"), full = p.querySelector(".p-full");
+      function toggle() { if (v.paused) v.play(); else v.pause(); }
+      function sync() {
+        p.classList.toggle("is-playing", !v.paused); p.classList.toggle("is-muted", v.muted);
+        play.setAttribute("aria-label", v.paused ? "Play" : "Pause"); mute.setAttribute("aria-label", v.muted ? "Unmute" : "Mute");
+      }
+      play.addEventListener("click", toggle);
+      v.addEventListener("click", toggle);
+      ["play", "pause", "volumechange"].forEach(function (e) { v.addEventListener(e, sync); });
+      v.addEventListener("timeupdate", function () {
+        if (v.duration) seek.value = Math.round(v.currentTime / v.duration * 1000);
+        seek.style.setProperty("--p", seek.value / 10 + "%");
+        time.textContent = clock(v.currentTime) + (v.duration ? " / " + clock(v.duration) : "");
+      });
+      v.addEventListener("loadedmetadata", function () { time.textContent = "0:00 / " + clock(v.duration); });
+      seek.addEventListener("input", function () { if (v.duration) v.currentTime = seek.value / 1000 * v.duration; seek.style.setProperty("--p", seek.value / 10 + "%"); });
+      mute.addEventListener("click", function () { v.muted = !v.muted; });
+      full.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (p.requestFullscreen) p.requestFullscreen();
+        else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+      });
+      sync();
+    });
+
     document.querySelectorAll("a[data-filter]").forEach(function (a) {
       a.addEventListener("click", function () { if (!body.classList.contains("config-edit-mode")) setFilter(a.dataset.filter); });
     });
@@ -658,7 +714,6 @@ function renderPage({ site, home, news, education, experience, scicomm, pubConte
   <link rel="preload" href="${escapeHtml(site.assets.headingFont)}" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="${escapeHtml(cssFile)}" />
   <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script>
-  <script async src="https://badge.dimensions.ai/badge.js" charset="utf-8"></script>
   <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="ef525727-3e23-4961-80db-a3783b7d36e8" data-domains="sarai-keestra.com"></script>
   <script defer src="https://analytics.maurice-frank.com/recorder.js" data-website-id="ef525727-3e23-4961-80db-a3783b7d36e8" data-domains="sarai-keestra.com"></script>
   <title>${escapeHtml(site.pageTitle)}</title>

@@ -103,3 +103,5 @@
     color-scheme: dark;
   }
 }
+/* the UvA mark is white on a filled square: flattening it leaves a blank white tile, so show it as drawn */
+@media (prefers-color-scheme: dark) { img[src$="uva.svg"] { filter: none !important; } }
