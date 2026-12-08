@@ -209,9 +209,10 @@ button.pub-authors, .pub .venue a { position: relative; z-index: 1; }
 .pub-side { display: flex; flex-direction: column; gap: 0.15rem; padding-top: 0.2rem; }
 .pub-stats { display: flex; flex-direction: column; gap: 0.1rem; }
 .stat { font: 0.72rem/1.2 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stat::before { display: inline-block; width: 0.8em; margin-right: 0.15em; color: var(--rose); }
+.stat::before { display: inline-block; width: 0.8em; margin-right: 0.4em; color: var(--rose); text-align: center; }
 .s-cite::before { content: "❞"; }
-.s-alt::before { content: "◉"; font-size: 0.8em; }
+/* Altmetric's own multicoloured donut mark, so the score reads as Altmetric */
+.s-alt::before { content: ""; height: 0.8em; vertical-align: -0.05em; background: conic-gradient(#e4252b 0 14%, #f5b200 0 28%, #6aa84f 0 42%, #2f90b9 0 56%, #6f4e9c 0 70%, #1c7bbf 0 84%, #cd2027 0); border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 38%, #000 40%); mask: radial-gradient(circle, transparent 38%, #000 40%); }
 /* narrow phones: stats join the year in one line */
 @media (max-width: 30rem) {
   .pub { grid-template-columns: 1fr; gap: 0.2rem; }
