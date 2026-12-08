@@ -278,3 +278,8 @@ button.pub-authors .ellip { color: var(--rose); }
 @media (max-width: 64rem) { #research .grid-3 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 34rem) { #research .grid-3 { grid-template-columns: 1fr; } }
 #research .grid-3 { align-items: start; }
+
+/* permalink target: a brief tint so the linked item is found at a glance */
+:target:not(section) { animation: target-glow 2.4s ease-out; }
+@keyframes target-glow { from { background-color: var(--rose-soft); } }
+@media (prefers-reduced-motion: reduce) { :target:not(section) { animation: none; } }

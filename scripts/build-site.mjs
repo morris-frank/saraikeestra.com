@@ -177,6 +177,18 @@ const SRC = {
 };
 const src = (key) => sourceAttrs(...SRC[key]);
 
+// permalinks: a readable, unique id per listing item, cut to a few words
+const usedIds = new Set();
+function permalink(...parts) {
+  let id = parts.join(" ").normalize("NFKD").replaceAll(/[\u0300-\u036f'’]/g, "").toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-+|-+$/g, "");
+  if (id.length > 48) id = id.slice(0, id.lastIndexOf("-", 48));
+  let n = 1;
+  while (usedIds.has(n > 1 ? `${id}-${n}` : id)) n++;
+  id = n > 1 ? `${id}-${n}` : id;
+  usedIds.add(id);
+  return ` id="${id}"`;
+}
+
 const lastYear = (years = "") => {
   const all = String(years).match(/\d{4}/g) || ["0"];
   return Number.parseInt(all[all.length - 1], 10);
@@ -261,7 +273,7 @@ function renderNews(news) {
       </article>`
     : "";
   const cards = rest
-    .map((item) => `<article class="card news-card${item.hand ? " hand" : ""}"${src("news")}>
+    .map((item) => `<article class="card news-card${item.hand ? " hand" : ""}"${permalink(item.title)}${src("news")}>
       <h3>${escapeHtml(item.title)}</h3>
       <p>${escapeHtml(item.text)}</p>
       ${item.url ? `<a class="more" href="${escapeHtml(item.url)}"${externalLinkAttrs}>${escapeHtml(item.linkLabel || "Read more")} →</a>` : ""}
@@ -346,7 +358,7 @@ function renderVideo(srcUrl, label, poster = "") {
 
 function renderWriting(content, num) {
   const nemo = content.nemo.links
-    .map((item, i, all) => `<li class="${i && all[i - 1].year === item.year ? "same-year" : ""}"${src("scicomm")}>
+    .map((item, i, all) => `<li class="${i && all[i - 1].year === item.year ? "same-year" : ""}"${permalink("kennislink", item.titleEn)}${src("scicomm")}>
       <span class="year">${i && all[i - 1].year === item.year ? "" : escapeHtml(item.year)}</span>
       <a href="${escapeHtml(item.url)}"${externalLinkAttrs}><span class="en">${escapeHtml(item.titleEn)}</span><span class="nl" lang="nl">${escapeHtml(item.title)}</span></a>
     </li>`)
@@ -358,7 +370,7 @@ function renderWriting(content, num) {
     .join("");
   const media = [...content.media]
     .sort((a, b) => String(b.date ?? b.year).localeCompare(String(a.date ?? a.year)))
-    .map((item) => `<li${src("scicomm")}>
+    .map((item) => `<li${permalink(item.outlet, item.title)}${src("scicomm")}>
       <span class="year">${escapeHtml(item.year)}</span>
       <div>
         ${item.url ? `<a href="${escapeHtml(item.url)}"${externalLinkAttrs}>${escapeHtml(item.title)}</a>` : `<span>${escapeHtml(item.title)}</span>`}
@@ -402,7 +414,7 @@ function renderPathColumn(title, items, key) {
         item.thesis ? `<p class="small"><em>Thesis:</em> ${escapeHtml(item.thesis)}</p>` : "",
         item.supervisors ? `<p class="small"><em>Supervisors:</em> ${escapeHtml(item.supervisors.join("; "))}</p>` : ""
       ].join("");
-      return `<li class="step"${src(key)}>
+      return `<li class="step"${permalink(heading, item.institution)}${src(key)}>
         <span class="year">${escapeHtml(shortYears(item.years))}</span>
         <div class="step-body">
           <div class="step-head">
@@ -497,7 +509,7 @@ function renderPublication(entry, authorMatch, topics) {
   // the topic glyph follows the last word and never wraps onto a line alone
   const cut = title.lastIndexOf(" ") + 1;
   const titleHtml = `${escapeHtml(title.slice(0, cut))}<span class="nowrap">${escapeHtml(title.slice(cut))}<span class="pub-glyph" title="${escapeHtml(topic)}">${glyph(topics.get(slug)?.glyph)}</span></span>`;
-  return `<li class="pub t-${topics.get(slug)?.index || 0}" data-topic="${escapeHtml(slug)}"${src("bib")}>
+  return `<li class="pub t-${topics.get(slug)?.index || 0}"${permalink(entry.key)} data-topic="${escapeHtml(slug)}"${src("bib")}>
     <div class="pub-side">
       <span class="year">${escapeHtml(f.year || "")}</span>
       ${doi ? `<span class="pub-stats" data-doi="${escapeHtml(doi)}"></span>
@@ -638,6 +650,17 @@ function renderPageScript(site) {
       btn.addEventListener("click", function (e) { e.stopPropagation(); open(); });
       card.addEventListener("click", function (e) { if (r.classList.contains("is-collapsed") && !e.target.closest("a, video")) open(); });
     });
+    // permalinks: reveal a target hidden behind a phone reveal or a topic filter, then go to it
+    function showTarget() {
+      var t = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!t || t.tagName === "SECTION") return;
+      var r = t.closest(".m-reveal.is-collapsed");
+      if (r) { r.classList.remove("is-collapsed"); r.querySelector(".m-more").hidden = true; }
+      if (t.hidden) setFilter("all");
+      t.scrollIntoView({ block: "center" });
+    }
+    showTarget();
+    addEventListener("hashchange", showTarget);
     // paper stats in the page's own type: citations from the Dimensions metrics API,
     // the Altmetric score read off its (hidden) official badge once embed.js renders it
     function addStat(el, cls, n, title) {
